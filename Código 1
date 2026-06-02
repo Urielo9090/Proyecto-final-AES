@@ -1,0 +1,75 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+# ---------------------------------------------------------
+# 1. LECTURA DE DATOS
+# ---------------------------------------------------------
+with open('sismograma.txt', 'r') as f:
+    texto = f.read()
+
+# Convertimos todo el texto a un arreglo de números
+valores = np.array(texto.split(), dtype=float)
+
+# --- ¡AQUÍ ESTÁ LA SOLUCIÓN AL ERROR! ---
+# Si la cantidad total de números es impar, quitamos el último 
+# valor suelto para poder armar las parejas perfectas (2 columnas).
+if len(valores) % 2 != 0:
+    valores = valores[:-1]
+# ----------------------------------------
+
+# Redimensionamos a N filas y 2 columnas (N, 2)
+datos = valores.reshape(-1, 2)
+
+# Se extraen los vectores correspondientes
+tiempo = datos[:, 0]      # Primera columna: Tiempo (s)
+velocidad = datos[:, 1]   # Segunda columna: Velocidad (cm/s)
+
+# Cantidad de muestras (N) e intervalo de muestreo (ts)
+N = len(tiempo)
+ts = tiempo[1] - tiempo[0]
+
+# ---------------------------------------------------------
+# 2. CÁLCULO DE LA TRANSFORMADA DE FOURIER (FFT)
+# ---------------------------------------------------------
+F = np.fft.fft(velocidad) * ts
+F_ord = np.fft.fftshift(F)
+
+frecuencia = np.fft.fftfreq(N, ts)
+frecuencia_ord = np.fft.fftshift(frecuencia)
+
+frec_nyquist = frecuencia_ord[-1]
+print(f'La frecuencia de Nyquist es: {frec_nyquist} Hz')
+
+# ---------------------------------------------------------
+# 3. GENERACIÓN DE LAS FIGURAS
+# ---------------------------------------------------------
+
+# Figura 1: Sismograma
+plt.figure(figsize=(10, 4))
+plt.plot(tiempo, velocidad, color='#2c3e50', linewidth=0.8)
+plt.title('Sismograma en el dominio del tiempo')
+plt.xlabel('Tiempo (s)')
+plt.ylabel('Velocidad (cm/s)')
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+# Figura 2: Espectro de Amplitud
+plt.figure(figsize=(10, 4))
+plt.plot(frecuencia_ord, np.abs(F_ord), color='#e74c3c', linewidth=0.8)
+plt.title('Espectro de amplitud')
+plt.xlabel('Frecuencia (Hz)')
+plt.ylabel('|F(f)|')
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+# Figura 3: Espectro de Fase
+plt.figure(figsize=(10, 4))
+plt.plot(frecuencia_ord, np.angle(F_ord), color='#2980b9', linewidth=0.8)
+plt.title('Espectro de fase')
+plt.xlabel('Frecuencia (Hz)')
+plt.ylabel(r'$\phi(f)$')
+plt.grid(True)
+plt.tight_layout()
+plt.show()
